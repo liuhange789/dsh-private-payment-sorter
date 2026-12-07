@@ -1,0 +1,54 @@
+{
+  "name": "dsh-private-payment-sorter",
+  "version": "0.1.0",
+  "description": "导入私人账户的收款流水，按备注和金额识别哪些是经营收款、哪些是个人往来，输出三张清单和月度汇总，并把经营收款整理成应收明细。 Import bank/WeChat/Alipay statements and split suspected business receipts, personal transfers and items needing review.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "private-account",
+    "payment-sorting",
+    "receivables",
+    "finance",
+    "公私账",
+    "经营收款",
+    "个人往来",
+    "流水",
+    "应收"
+  ],
+  "author": "liuhange",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liuhange789/dsh-private-payment-sorter.git"
+  },
+  "homepage": "https://github.com/liuhange789/dsh-private-payment-sorter#readme",
+  "bugs": {
+    "url": "https://github.com/liuhange789/dsh-private-payment-sorter/issues"
+  }
+}
