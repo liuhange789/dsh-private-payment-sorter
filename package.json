@@ -1,6 +1,6 @@
 {
   "name": "dsh-private-payment-sorter",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "导入私人账户的收款流水，按备注和金额识别哪些是经营收款、哪些是个人往来，输出三张清单和月度汇总，并把经营收款整理成应收明细。 Import bank/WeChat/Alipay statements and split suspected business receipts, personal transfers and items needing review.",
   "keywords": [
     "dsh",
