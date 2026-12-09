@@ -55,6 +55,7 @@ function stripQuotes(value) {
 
 function parseImportInput(rawInput) {
   const text = String(rawInput ?? '').trim()
+  if (/^\d{4}-\d{2}$/.test(text)) return { source: '', month: text }
   const match = text.match(/^(.*?)\s+(\d{4}-\d{2})\s*$/)
   if (match && match[1].trim()) {
     return { source: stripQuotes(match[1]), month: match[2] }
@@ -66,6 +67,7 @@ function parseExportInput(rawInput) {
   const text = String(rawInput ?? '').trim()
   if (!text) return { output: '', month: null }
   if (isMonth(text)) return { output: '', month: text }
+  if (/^\d{4}-\d{2}$/.test(text)) return { output: '', month: text }
   const match = text.match(/^(.*?)\s+(\d{4}-\d{2})\s*$/)
   if (match && match[1].trim()) {
     return { output: stripQuotes(match[1]), month: match[2] }
@@ -102,6 +104,9 @@ export function apply(ctx, config = {}) {
 
   const importSource = async (source, baseDir, month) => {
     await ready
+    if (month != null && String(month).trim() !== '' && !isMonth(month)) {
+      throw new Error(`月份格式应为 YYYY-MM，例如 2026-11。收到：${month}`)
+    }
     if (!String(source ?? '').trim()) return paymentImportHelp()
 
     const { records, stats, file, sourceType } = await readPaymentSource(source, baseDir)
@@ -135,6 +140,7 @@ export function apply(ctx, config = {}) {
       lines.push(`已跳过 ${stats.expenseCount} 笔支出，合计 ${formatMoneyPlain(stats.expenseAmount)} 元。`)
     }
     if (stats.invalidCount) lines.push(`跳过 ${stats.invalidCount} 行无法识别的数据。`)
+    if (result.duplicates.length) lines.push(`跳过 ${result.duplicates.length} 行重复流水（交易单号相同）。`)
     lines.push(`分类结果：疑似经营收款 ${counts.business} 笔，个人往来 ${counts.personal} 笔，待确认 ${counts.pending} 笔。`)
     lines.push(`下一步：/payment-report ${targetMonth}`)
     return lines.join('\n')
@@ -147,6 +153,9 @@ export function apply(ctx, config = {}) {
 
   const exportReceivables = async (output, month, baseDir) => {
     await ready
+    if (month != null && String(month).trim() !== '' && !isMonth(month)) {
+      throw new Error(`月份格式应为 YYYY-MM，例如 2026-11。收到：${month}`)
+    }
     const result = await writeBusinessExport(store, {
       month,
       output,

@@ -164,18 +164,43 @@ export function parsePaymentRecords(text) {
   return { records, stats }
 }
 
-export async function readPaymentSource(source, baseDir = process.cwd()) {
-  const text = String(source ?? '').trim()
-  if (!text) throw new Error(`没有提供收款流水。${paymentImportHelp()}`)
-  const candidate = resolveUserPath(text, baseDir)
+/** Decode a CSV buffer: UTF-8 first, then GBK (bank exports on Chinese Windows). */
+function decodeText(buffer) {
+  const utf8 = buffer.toString('utf8')
+  if (!utf8.includes('\uFFFD')) return utf8
   try {
-    const info = await stat(candidate)
+    return new TextDecoder('gbk').decode(buffer)
+  } catch {
+    return utf8
+  }
+}
+
+export async function readPaymentSource(source, baseDir = process.cwd()) {
+  let text = String(source ?? '').trim()
+  if (!text) throw new Error(`没有提供收款流水。${paymentImportHelp()}`)
+  // Strip quotes pasted by Windows "copy as path".
+  if (/^["'].*["']$/.test(text)) text = text.slice(1, -1).trim()
+  const candidate = resolveUserPath(text, baseDir)
+  // Inline CSV contains commas and slashes (收/支, 2026/11/20), so only treat
+  // a single-line, comma-free value as a path.
+  const looksLikePath = /^[A-Za-z]:[\\/]/.test(text)
+    || /^~?[\\/]/.test(text)
+    || (!/[\r\n]/.test(text) && !text.includes(',') && (/[\\]/.test(text) || /\.(csv|tsv|txt)$/i.test(text)))
+  let info = null
+  try {
+    info = await stat(candidate)
+  } catch (error) {
+    if (looksLikePath) {
+      const detail = error && error.code === 'ENOENT' ? '文件不存在' : `无法读取文件（${error?.code ?? '未知错误'}）`
+      throw new Error(`${detail}：${candidate}\n请检查路径，或直接粘贴 CSV 文本。`)
+    }
+  }
+  if (info) {
+    if (info.isDirectory()) throw new Error(`这是一个文件夹，不是 CSV 文件：${candidate}`)
     if (info.isFile()) {
-      const content = await readFile(candidate, 'utf8')
+      const content = decodeText(await readFile(candidate))
       return { ...parsePaymentRecords(content), file: candidate, sourceType: 'csv' }
     }
-  } catch {
-    // 不是文件时按粘贴文本处理。
   }
   return { ...parsePaymentRecords(text), file: null, sourceType: 'inline' }
 }

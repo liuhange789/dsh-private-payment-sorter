@@ -1,6 +1,12 @@
 # dsh-private-payment-sorter
 
-**导入私人账户的收款流水，按备注和金额识别哪些是经营收款、哪些是个人往来，输出三张清单和月度汇总，并把经营收款整理成应收明细。**
+钱都进了私人微信，月底分不清哪笔是货款？
+
+导入微信/支付宝/银行流水，分出经营收款、个人往来和待确认，再把经营收款整理成应收。
+
+```bash
+dsh plugin --profile web add dsh-private-payment-sorter
+```
 
 ## 它解决什么问题
 
@@ -179,7 +185,7 @@ dsh plugin --profile web add dsh-private-payment-sorter
 
 **产品名**：dsh-private-payment-sorter
 
-**一句话**：导入私人账户的微信、支付宝、银行收款流水，自动分出疑似经营收款、个人往来和待确认，生成三张清单、月度汇总和可复用的应收明细。
+**一句话**：导入微信、支付宝、银行流水，分出经营收款、个人往来和待确认，私账不再混着。
 
 **分类**：finance
 

@@ -67,10 +67,20 @@ export class PaymentStore {
   async upsertRecords(rows) {
     let added = 0
     let updated = 0
+    const duplicates = []
     const now = new Date().toISOString()
+    const byId = new Map(this.data.records.map((record) => [record.id, record]))
+    const batchSeen = new Set()
     for (const row of Array.isArray(rows) ? rows : []) {
       const id = String(row?.id ?? '').trim() || paymentRecordId(row)
-      const existing = this.data.records.find((record) => record.id === id)
+      // Two rows with the same transaction number in one file are the same
+      // payment exported twice; keep the first instead of overwriting it.
+      if (batchSeen.has(id)) {
+        duplicates.push(row)
+        continue
+      }
+      batchSeen.add(id)
+      const existing = byId.get(id)
       const next = {
         ...row,
         id,
@@ -80,11 +90,13 @@ export class PaymentStore {
         Object.assign(existing, next)
         updated += 1
       } else {
-        this.data.records.push({ ...next, createdAt: now })
+        const created = { ...next, createdAt: now }
+        this.data.records.push(created)
+        byId.set(id, created)
         added += 1
       }
     }
     await this.save()
-    return { added, updated }
+    return { added, updated, duplicates }
   }
 }
